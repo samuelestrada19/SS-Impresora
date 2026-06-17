@@ -11,34 +11,40 @@ public class PrinterController : MonoBehaviour
     void Update()
     {
         // =====================
-        // EXTRUSOR (X INVERTIDO)
+        // EXTRUSOR (X)
+        // J = izquierda
+        // L = derecha
         // =====================
 
-        if (Input.GetKey(KeyCode.A))
-            extrusor.Translate(Vector3.right * velocidad * Time.deltaTime);
+        if (Input.GetKey(KeyCode.J))
+            extrusor.Translate(Vector3.left * velocidad * Time.deltaTime, Space.World);
 
-        if (Input.GetKey(KeyCode.D))
-            extrusor.Translate(Vector3.left * velocidad * Time.deltaTime);
-
-        // =====================
-        // CAMA (Y)
-        // =====================
-
-        if (Input.GetKey(KeyCode.W))
-            cama.Translate(Vector3.up * velocidad * Time.deltaTime);
-
-        if (Input.GetKey(KeyCode.S))
-            cama.Translate(Vector3.down * velocidad * Time.deltaTime);
+        if (Input.GetKey(KeyCode.L))
+            extrusor.Translate(Vector3.right * velocidad * Time.deltaTime, Space.World);
 
         // =====================
-        // PUENTE (Z)
+        // CAMA (Z)
+        // I = adelante
+        // K = atrás
         // =====================
 
-        if (Input.GetKey(KeyCode.Q))
-            puente.Translate(Vector3.forward * velocidad * Time.deltaTime);
+        if (Input.GetKey(KeyCode.I))
+            cama.Translate(Vector3.forward * velocidad * Time.deltaTime, Space.World);
 
-        if (Input.GetKey(KeyCode.E))
-            puente.Translate(Vector3.back * velocidad * Time.deltaTime);
+        if (Input.GetKey(KeyCode.K))
+            cama.Translate(Vector3.back * velocidad * Time.deltaTime, Space.World);
+
+        // =====================
+        // PUENTE (Y)
+        // U = subir
+        // O = bajar
+        // =====================
+
+        if (Input.GetKey(KeyCode.U))
+            puente.Translate(Vector3.up * velocidad * Time.deltaTime, Space.World);
+
+        if (Input.GetKey(KeyCode.O))
+            puente.Translate(Vector3.down * velocidad * Time.deltaTime, Space.World);
 
         // =====================
         // HOME
@@ -46,28 +52,30 @@ public class PrinterController : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.H))
         {
-            cama.localPosition = Vector3.zero;
-            puente.localPosition = Vector3.zero;
-            extrusor.localPosition = Vector3.zero;
+            cama.position = Vector3.zero;
+            puente.position = Vector3.zero;
+            extrusor.position = Vector3.zero;
         }
 
         // =====================
-        // IMPRIMIR POSICIONES
+        // LIMITES
         // =====================
 
-        if (Input.GetKeyDown(KeyCode.P))
-        {
-            Debug.Log("===== EXTRUSOR =====");
-            Debug.Log("Local: " + extrusor.localPosition);
-            Debug.Log("World: " + extrusor.position);
+        Vector3 posE = extrusor.position;
+        Vector3 posC = cama.position;
+        Vector3 posP = puente.position;
 
-            Debug.Log("===== CAMA =====");
-            Debug.Log("Local: " + cama.localPosition);
-            Debug.Log("World: " + cama.position);
+        // Extrusor
+        posE.x = Mathf.Clamp(posE.x, -0.11f, 0.11f);
 
-            Debug.Log("===== PUENTE =====");
-            Debug.Log("Local: " + puente.localPosition);
-            Debug.Log("World: " + puente.position);
-        }
+        // Cama
+        posC.z = Mathf.Clamp(posC.z, -0.11f, 0.11f);
+
+        // Puente
+        posP.y = Mathf.Clamp(posP.y, 0f, 0.25f);
+
+        extrusor.position = posE;
+        cama.position = posC;
+        puente.position = posP;
     }
 }
